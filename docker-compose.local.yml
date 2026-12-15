@@ -1,0 +1,8 @@
+# Local testing only: docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
+services:
+  web:
+    ports:
+      - "3080:3000"
+    environment:
+      SITE_URL: http://localhost:3080
+      RATE_PER_MIN: "100"

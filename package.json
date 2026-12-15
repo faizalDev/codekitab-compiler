@@ -1,0 +1,25 @@
+{
+  "name": "codekitab-compiler",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Online compiler for CodeKitab at run.codekitab.com",
+  "main": "server.js",
+  "scripts": {
+    "build": "esbuild src/app.js --bundle --minify --splitting --format=esm --target=es2020 --outdir=public/js --chunk-names=c-[hash] --entry-names=app",
+    "start": "node server.js",
+    "dev": "npm run build && PISTON_URL=http://localhost:2000 node server.js"
+  },
+  "devDependencies": {
+    "@codemirror/commands": "^6.8.0",
+    "@codemirror/lang-cpp": "^6.0.2",
+    "@codemirror/lang-java": "^6.0.1",
+    "@codemirror/lang-javascript": "^6.2.3",
+    "@codemirror/lang-python": "^6.1.7",
+    "@codemirror/lang-sql": "^6.8.0",
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/theme-one-dark": "^6.1.2",
+    "@codemirror/view": "^6.36.4",
+    "codemirror": "^6.0.1",
+    "esbuild": "^0.25.0"
+  }
+}

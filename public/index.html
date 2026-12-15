@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>__TITLE__</title>
+<meta name="description" content="__DESC__">
+<link rel="canonical" href="__CANONICAL__">
+<meta property="og:title" content="__TITLE__">
+<meta property="og:description" content="__DESC__">
+<meta property="og:url" content="__CANONICAL__">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CodeKitab">
+<meta name="theme-color" content="#14123a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css?v=__V__">
+<script>try{var t=localStorage.getItem('ck-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script type="application/ld+json">__FAQ_LD__</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="__STORE__?utm_source=run.codekitab.com&amp;utm_medium=compiler&amp;utm_campaign=logo" aria-label="CodeKitab store">
+    <img src="/logo.svg" alt="CodeKitab" width="138" height="40">
+  </a>
+  <nav class="langs" aria-label="Languages">__NAV__</nav>
+  <a class="shop" href="__STORE__/collections/all?utm_source=run.codekitab.com&amp;utm_medium=compiler&amp;utm_campaign=header">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5a2.5 2.5 0 0 0 0 5H19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Books</span>
+  </a>
+</header>
+
+<div class="titlebar">
+  <h1>Online __LANG_NAME__ Compiler</h1>
+  <span class="ver">__LANG_LABEL__</span>
+</div>
+
+<main class="app" id="app">
+  <div class="tabs" role="tablist" aria-label="Panels">
+    <button role="tab" data-tab="code" aria-selected="true">Code</button>
+    <button role="tab" data-tab="input" aria-selected="false">Input</button>
+    <button role="tab" data-tab="output" aria-selected="false">Output <i class="dot" hidden></i></button>
+  </div>
+
+  <section class="pane pane-code is-active" data-pane="code" aria-label="Code editor">
+    <div class="bar">
+      <label class="select">
+        <span class="sr">Language</span>
+        <select id="lang"></select>
+      </label>
+      <div class="tools">
+        <button class="icon" id="btn-reset" title="Reset to the starter program" aria-label="Reset"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></button>
+        <button class="icon" id="btn-copy" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+        <button class="icon" id="btn-share" title="Copy a share link" aria-label="Share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+        <button class="icon" id="btn-font" title="Text size" aria-label="Text size"><svg viewBox="0 0 24 24"><path d="M4 20 9.5 5h1L16 20M6.2 14.5h7.6M17 9h4M19 7v4"/></svg></button>
+        <button class="icon" id="btn-theme" title="Light or dark" aria-label="Light or dark theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      </div>
+      <button class="run" id="btn-run" title="Run (Ctrl + Enter)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span>Run</span>
+      </button>
+    </div>
+    <div class="editor" id="editor"></div>
+    <div class="keys" id="keys" aria-label="Quick keys"></div>
+  </section>
+
+  <section class="pane pane-input" data-pane="input" aria-label="Input">
+    <div class="bar small"><h2>Input <small>(stdin)</small></h2><span class="hint">Values your program reads, one per line</span></div>
+    <textarea id="stdin" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Type input here before you press Run"></textarea>
+  </section>
+
+  <section class="pane pane-output" data-pane="output" aria-label="Output">
+    <div class="bar small"><h2>Output</h2><span class="meta" id="meta"></span><button class="icon" id="btn-clear" title="Clear output" aria-label="Clear output"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></div>
+    <div id="check" class="check" hidden></div>
+    <pre id="output" class="output" aria-live="polite"><span class="muted">Press Run to see the output here.</span></pre>
+    <div id="promo" class="promo" hidden></div>
+  </section>
+
+  <aside class="rail" aria-label="CodeKitab books">
+    <h2>Learn it properly</h2>
+    <p class="rail-sub">Full-colour books for Indian students. Every program tested.</p>
+    <div class="books" id="books-rail"></div>
+  </aside>
+</main>
+
+<section class="more">
+  <div class="books-strip">
+    <div class="strip-head">
+      <h2>Books for __LANG_NAME__ learners</h2>
+      <a href="__STORE__/collections/all?utm_source=run.codekitab.com&amp;utm_medium=compiler&amp;utm_campaign=strip">See all books →</a>
+    </div>
+    <div class="books" id="books-strip"></div>
+  </div>
+
+  <div class="about">
+    <h2>Free online __LANG_NAME__ compiler</h2>
+    <p>Write, compile and run __LANG_NAME__ programs right in your browser, on your phone or your laptop. No installation and no sign-up. Type your program, add any input your code reads, and press <b>Run</b>. Your code is saved on this device so you can come back to it.</p>
+    <div class="faq">__FAQ__</div>
+  </div>
+</section>
+
+<footer class="foot">
+  <span>© CodeKitab — programming books for Indian students</span>
+  <nav>__NAV__</nav>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script id="ck-config" type="application/json">__CONFIG__</script>
+__TURNSTILE_SCRIPT__
+<script type="module" src="/js/app.js?v=__V__"></script>
+</body>
+</html>
