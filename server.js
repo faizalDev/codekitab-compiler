@@ -28,7 +28,7 @@ const FRAME_ANCESTORS = env('FRAME_ANCESTORS', "'self' https://codekitab.com htt
 const INSTALL_RUNTIMES = env('INSTALL_RUNTIMES', '1') === '1';
 
 // Piston packages that provide the languages
-const PACKAGES = [['python', '3.12.0'], ['gcc', '10.2.0'], ['java', '15.0.2'], ['node', '20.11.1'], ['sqlite3', '3.36.0']];
+const PACKAGES = [['python', '3.12.0'], ['gcc', '10.2.0'], ['java', '15.0.2'], ['node', '20.11.1'], ['sqlite3', '3.36.0'], ['typescript', '5.0.3'], ['bash', '5.2.0']];
 
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
@@ -108,9 +108,12 @@ async function refreshBooks() {
 function booksFor(lang) {
   if (Date.now() - booksAt > 60 * 60e3) refreshBooks();
   const words = lang.bookWords;
+  // Rank: the book named after the language first, then by how early its keyword
+  // appears in bookWords (the first words are the strongest match).
   const lead = ` ${lang.name.toLowerCase()} `;
+  const rank = (b) => (b.haystack.startsWith(lead) ? -1 : words.findIndex((w) => b.haystack.includes(w)));
   const strong = books.filter((b) => words.some((w) => b.haystack.includes(w)))
-    .sort((a, b) => (b.haystack.startsWith(lead) ? 1 : 0) - (a.haystack.startsWith(lead) ? 1 : 0));
+    .sort((a, b) => rank(a) - rank(b));
   const rest = books.filter((b) => !strong.includes(b));
   return [...strong, ...rest].slice(0, 6).map((b) => ({
     title: b.title,
@@ -404,7 +407,7 @@ http.createServer(async (req, res) => {
         { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=86400' });
     }
     if (p === '/') { res.writeHead(301, { location: '/python' + url.search, 'cache-control': 'public, max-age=86400' }); return res.end(); }
-    const aliases = { 'c++': 'cpp', js: 'javascript', py: 'python', sqlite: 'sql' };
+    const aliases = { 'c++': 'cpp', js: 'javascript', py: 'python', sqlite: 'sql', ts: 'typescript', shell: 'bash', sh: 'bash', linux: 'bash' };
     const id = p.slice(1).toLowerCase();
     if (aliases[id]) { res.writeHead(301, { location: '/' + aliases[id] + url.search }); return res.end(); }
     if (byId[id]) {

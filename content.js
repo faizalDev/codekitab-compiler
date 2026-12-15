@@ -231,4 +231,94 @@ SELECT player, score FROM scores ORDER BY score DESC LIMIT 3;
 `, ''],
     ],
   },
+  typescript: {
+    keywords: 'online typescript compiler, typescript playground, run typescript online, ts compiler online, typescript for beginners',
+    intro: 'This free online TypeScript compiler checks your types with TypeScript 5.0 and then runs the result on Node.js. It is a quick way to learn interfaces, types, generics and classes before you use TypeScript with React or Node. Type errors are shown in red with the line number, just like in VS Code.',
+    examples: [
+      ['Interfaces and typed arrays', `interface Student {
+  name: string;
+  marks: number;
+}
+
+const students: Student[] = [
+  { name: "Aarav", marks: 88 },
+  { name: "Diya", marks: 94 },
+  { name: "Kabir", marks: 71 },
+];
+
+const topper = students.reduce((a, b) => (a.marks > b.marks ? a : b));
+console.log("Topper:", topper.name, topper.marks);
+`, ''],
+      ['A generic function', `function lastItem<T>(items: T[]): T | undefined {
+  return items[items.length - 1];
+}
+
+console.log(lastItem([10, 20, 30]));
+console.log(lastItem(["Python", "Java", "TypeScript"]));
+`, ''],
+      ['Classes with access modifiers', `class BankAccount {
+  private balance = 0;
+  constructor(public owner: string) {}
+
+  deposit(amount: number): void {
+    if (amount <= 0) throw new Error("Amount must be positive");
+    this.balance += amount;
+  }
+
+  getBalance(): number {
+    return this.balance;
+  }
+}
+
+const acc = new BankAccount("Riya");
+acc.deposit(500);
+acc.deposit(250);
+console.log(acc.owner, "has ₹" + acc.getBalance());
+`, ''],
+    ],
+  },
+  bash: {
+    keywords: 'online bash compiler, online linux terminal, run shell script online, bash online, linux commands practice online',
+    intro: 'This free online Bash compiler runs your shell scripts on Bash 5.2 in a real Linux sandbox, so you can practise Linux commands and shell scripting from your phone or a Windows laptop. Use it for operating systems labs, DevOps basics or scripting interviews. Each run starts in a fresh, offline sandbox.',
+    examples: [
+      ['Variables, if-else and loops', `#!/bin/bash
+read n
+if (( n % 2 == 0 )); then
+  echo "$n is even"
+else
+  echo "$n is odd"
+fi
+
+for i in $(seq 1 5); do
+  echo "$n x $i = $((n * i))"
+done
+`, '7'],
+      ['Text processing with grep, sort and wc', `#!/bin/bash
+cat > marks.txt <<'DATA'
+Aarav 88
+Diya 94
+Kabir 71
+Meera 82
+Rohan 65
+DATA
+
+echo "Students above 80:"
+awk '$2 > 80' marks.txt | sort -k2 -nr
+echo "Total students: $(wc -l < marks.txt)"
+`, ''],
+      ['Functions in a shell script', `#!/bin/bash
+factorial() {
+  local n=$1 result=1
+  for (( i = 2; i <= n; i++ )); do
+    result=$((result * i))
+  done
+  echo $result
+}
+
+for n in 3 5 10; do
+  echo "$n! = $(factorial $n)"
+done
+`, ''],
+    ],
+  },
 };

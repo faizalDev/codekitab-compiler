@@ -42,6 +42,9 @@ const modes = {
   java: () => import('@codemirror/lang-java').then((m) => m.java()),
   javascript: () => import('@codemirror/lang-javascript').then((m) => m.javascript()),
   sql: () => import('@codemirror/lang-sql').then((m) => m.sql({ dialect: m.SQLite })),
+  typescript: () => import('@codemirror/lang-javascript').then((m) => m.javascript({ typescript: true })),
+  bash: () => Promise.all([import('@codemirror/language'), import('@codemirror/legacy-modes/mode/shell')])
+    .then(([l, m]) => l.StreamLanguage.define(m.shell)),
 };
 const modeC = new Compartment();
 const themeC = new Compartment();
