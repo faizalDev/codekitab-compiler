@@ -5,22 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>__TITLE__</title>
 <meta name="description" content="__DESC__">
+<meta name="keywords" content="__KEYWORDS__">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <link rel="canonical" href="__CANONICAL__">
 <meta property="og:title" content="__TITLE__">
 <meta property="og:description" content="__DESC__">
 <meta property="og:url" content="__CANONICAL__">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CodeKitab">
+<meta property="og:locale" content="en_IN">
+<meta property="og:image" content="__OG_IMAGE__">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Free online __LANG_NAME__ compiler by CodeKitab">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="__TITLE__">
+<meta name="twitter:description" content="__DESC__">
+<meta name="twitter:image" content="__OG_IMAGE__">
 <meta name="theme-color" content="#14123a">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/styles.css?v=__V__">
 <script>try{var t=localStorage.getItem('ck-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
-<script type="application/ld+json">__FAQ_LD__</script>
+<script type="application/ld+json">__LD__</script>
 </head>
 <body>
 <header class="top">
   <a class="brand" href="__STORE__?utm_source=run.codekitab.com&amp;utm_medium=compiler&amp;utm_campaign=logo" aria-label="CodeKitab store">
-    <img src="/logo.svg" alt="CodeKitab" width="138" height="40">
+    <img class="logo-dark" src="/logo-dark.svg" alt="CodeKitab" width="111" height="32">
+    <img class="logo-light" src="/logo.svg" alt="CodeKitab" width="111" height="32">
   </a>
   <nav class="langs" aria-label="Languages">__NAV__</nav>
   <a class="shop" href="__STORE__/collections/all?utm_source=run.codekitab.com&amp;utm_medium=compiler&amp;utm_campaign=header">
@@ -92,8 +105,25 @@
 
   <div class="about">
     <h2>Free online __LANG_NAME__ compiler</h2>
-    <p>Write, compile and run __LANG_NAME__ programs right in your browser, on your phone or your laptop. No installation and no sign-up. Type your program, add any input your code reads, and press <b>Run</b>. Your code is saved on this device so you can come back to it.</p>
+    <p>__INTRO__</p>
+
+    <h2>How to run __LANG_NAME__ code online</h2>
+    <ol class="steps">
+      <li>Write or paste your __LANG_NAME__ program in the editor.</li>
+      <li>If your program reads input, type the values in the <b>Input</b> box, one per line.</li>
+      <li>Press <b>Run</b> (or Ctrl + Enter). The output appears in a second or two.</li>
+      <li>Use <b>Share</b> to send your program to a friend or teacher as a link.</li>
+    </ol>
+
+    <h2>__LANG_NAME__ example programs</h2>
+    <p>Press <b>Try it</b> to open any example in the editor and run it.</p>
+    <div class="examples">__EXAMPLES__</div>
+
+    <h2>Frequently asked questions</h2>
     <div class="faq">__FAQ__</div>
+
+    <h2>Other free online compilers</h2>
+    <nav class="others" aria-label="Other compilers">__OTHERS__</nav>
   </div>
 </section>
 

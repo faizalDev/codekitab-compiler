@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1200px;height:630px;overflow:hidden;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+background:radial-gradient(900px 500px at 85% 10%,#3b2a8f 0%,transparent 60%),linear-gradient(135deg,#0f0e24,#1b1944);color:#fff;padding:64px 72px;position:relative}
+.logo{height:64px}
+h1{font-size:76px;line-height:1.05;margin-top:56px;letter-spacing:-1.5px;font-weight:800}
+h1 span{background:linear-gradient(90deg,#FBBF24,#F59E0B);-webkit-background-clip:text;color:transparent}
+p{font-size:30px;color:#c9c6ef;margin-top:22px}
+.chips{position:absolute;left:72px;bottom:60px;display:flex;gap:14px}
+.chip{font-size:24px;font-weight:700;padding:10px 22px;border-radius:999px;background:#2a2766;color:#dcd9ff}
+.chip.on{background:linear-gradient(135deg,#5B54F0,#7C3AED);color:#fff}
+.code{position:absolute;right:56px;top:150px;width:400px;height:300px;border-radius:22px;background:#141233;border:2px solid #2e2b6a;
+padding:26px;font:20px/1.6 Menlo,monospace;color:#a5a3c9;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.code b{color:#FBBF24;font-weight:400}.code i{color:#a9a4ff;font-style:normal}
+.run{margin-top:18px;display:inline-block;background:linear-gradient(135deg,#5B54F0,#7C3AED);color:#fff;font:700 22px -apple-system,Arial;padding:10px 24px;border-radius:12px}
+</style></head><body>
+<img class="logo" src="../public/logo-dark.svg">
+<h1>Online <span id="n">Python</span><br>Compiler</h1>
+<p>Free · Runs on your phone · No sign-up</p>
+<div class="code" id="code"></div>
+<div class="chips" id="chips"></div>
+<script>
+const L={python:['Python','<i>print</i>(<b>"Namaste!"</b>)'],c:['C','<i>printf</i>(<b>"Hello"</b>);'],cpp:['C++','cout &lt;&lt; <b>"Hello"</b>;'],java:['Java','System.out.<i>println</i>(<b>"Hi"</b>);'],javascript:['JavaScript','console.<i>log</i>(<b>"Hi"</b>);'],sql:['SQL','<i>SELECT</i> * <i>FROM</i> books;']};
+const id=location.hash.slice(1)||'python';
+document.getElementById('n').textContent=L[id][0];
+document.getElementById('code').innerHTML='// '+L[id][0]+'<br><br>'+L[id][1]+'<br><br><span class="run">▶ Run</span>';
+document.getElementById('chips').innerHTML=Object.entries(L).map(([k,v])=>`<span class="chip${k===id?' on':''}">${v[0]}</span>`).join('');
+</script></body></html>

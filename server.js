@@ -8,6 +8,8 @@ const path = require('path');
 const crypto = require('crypto');
 const zlib = require('zlib');
 const { LANGS, byId } = require('./languages');
+const CONTENT = require('./content');
+const LASTMOD = new Date().toISOString().slice(0, 10);
 
 const env = (k, d) => (process.env[k] === undefined || process.env[k] === '' ? d : process.env[k]);
 const PORT = +env('PORT', 3000);
@@ -220,52 +222,99 @@ const CSP = [
 ].join('; ');
 
 function renderPage(lang) {
-  const title = `Online ${lang.name} Compiler — Free & Fast | CodeKitab`;
-  const desc = `Write, compile and run ${lang.name} code online for free. ${lang.label}, works on your phone, with input support. By CodeKitab, programming books for Indian students.`;
+  const c = CONTENT[lang.id];
+  const url = `${SITE}/${lang.id}`;
+  const title = `Online ${lang.name} Compiler — Free, Runs on Mobile | CodeKitab`;
+  const desc = `Free online ${lang.name} compiler (${lang.label}). Write, compile and run ${lang.name} code in your browser or phone, with input support and example programs. No sign-up.`;
   const config = {
     lang: lang.id,
     langs: LANGS.map((l) => ({ id: l.id, name: l.name, label: l.label, starter: l.starter, stdin: l.defaultStdin || '' })),
     books: Object.fromEntries(LANGS.map((l) => [l.id, booksFor(l)])),
+    examples: c.examples.map(([, code, stdin]) => ({ code, stdin })),
     store: STORE,
     turnstile: TURNSTILE_SITEKEY,
   };
   const faq = lang.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
-  const faqLd = {
+  const examples = c.examples.map(([t, code], i) =>
+    `<article class="ex"><div class="ex-head"><h3>${esc(t)}</h3><button type="button" class="try" data-ex="${i}">Try it</button></div><pre><code>${esc(code)}</code></pre></article>`).join('');
+  const others = LANGS.filter((l) => l.id !== lang.id)
+    .map((l) => `<a href="/${l.id}">Online ${esc(l.name)} compiler</a>`).join('');
+  const ld = {
     '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: lang.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+    '@graph': [
+      {
+        '@type': 'WebApplication',
+        '@id': `${url}#app`,
+        name: `CodeKitab Online ${lang.name} Compiler`,
+        url,
+        description: desc,
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'Any (web browser)',
+        browserRequirements: 'Requires JavaScript',
+        inLanguage: 'en-IN',
+        isAccessibleForFree: true,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+        publisher: { '@id': `${STORE}/#org` },
+        image: `${SITE}/og/${lang.id}.png`,
+      },
+      {
+        '@type': 'Organization',
+        '@id': `${STORE}/#org`,
+        name: 'CodeKitab',
+        url: STORE,
+        logo: `${SITE}/logo.svg`,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'CodeKitab', item: STORE },
+          { '@type': 'ListItem', position: 2, name: 'Online Compiler', item: `${SITE}/python` },
+          { '@type': 'ListItem', position: 3, name: `${lang.name} Compiler`, item: url },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: lang.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+      },
+    ],
   };
   const nav = LANGS.map((l) => `<a href="/${l.id}"${l.id === lang.id ? ' aria-current="page"' : ''}>${esc(l.name)}</a>`).join('');
   const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
   return TEMPLATE
     .replaceAll('__TITLE__', () => esc(title))
     .replaceAll('__DESC__', () => esc(desc))
-    .replaceAll('__CANONICAL__', () => `${SITE}/${lang.id}`)
+    .replaceAll('__KEYWORDS__', () => esc(c.keywords))
+    .replaceAll('__CANONICAL__', () => url)
+    .replaceAll('__OG_IMAGE__', () => `${SITE}/og/${lang.id}.png`)
     .replaceAll('__LANG_NAME__', () => esc(lang.name))
     .replaceAll('__LANG_LABEL__', () => esc(lang.label))
     .replaceAll('__STORE__', () => esc(STORE))
     .replaceAll('__V__', () => ASSET_VERSION)
     .replaceAll('__NAV__', () => nav)
+    .replace('__INTRO__', () => esc(c.intro))
+    .replace('__EXAMPLES__', () => examples)
+    .replace('__OTHERS__', () => others)
     .replace('__FAQ__', () => faq)
-    .replace('__FAQ_LD__', () => json(faqLd))
+    .replace('__LD__', () => json(ld))
     .replace('__CONFIG__', () => json(config))
     .replace('__TURNSTILE_SCRIPT__', () => TURNSTILE_SITEKEY
       ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>' : '');
 }
 
 // Static files from public/, gzipped once and kept in memory.
-const TYPES = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
+const TYPES = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const staticCache = new Map();
 function serveStatic(req, res, pathname, versioned) {
-  if (!/^\/(js\/[\w.-]+\.js|styles\.css|logo\.svg|favicon\.svg)$/.test(pathname)) return false;
+  if (!/^\/(js\/[\w.-]+\.js|og\/[a-z]+\.png|styles\.css|logo\.svg|logo-dark\.svg|favicon\.svg|apple-touch-icon\.png)$/.test(pathname)) return false;
   let entry = staticCache.get(pathname);
   if (!entry) {
     let raw;
     try { raw = fs.readFileSync(path.join(PUBLIC, pathname)); } catch { return false; }
-    entry = { raw, gz: zlib.gzipSync(raw, { level: 9 }), type: TYPES[path.extname(pathname)] };
+    const type = TYPES[path.extname(pathname)];
+    entry = { raw, gz: type === 'image/png' ? null : zlib.gzipSync(raw, { level: 9 }), type };
     staticCache.set(pathname, entry);
   }
-  const gzip = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+  const gzip = !!entry.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
   const hashed = /^\/js\/c-/.test(pathname);
   res.writeHead(200, {
     'content-type': entry.type,
@@ -350,11 +399,11 @@ http.createServer(async (req, res) => {
     if (serveStatic(req, res, p, url.searchParams.has('v'))) return;
     if (p === '/robots.txt') return send(res, 200, `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${SITE}/sitemap.xml\n`, { 'cache-control': 'public, max-age=86400' });
     if (p === '/sitemap.xml') {
-      const urls = LANGS.map((l) => `<url><loc>${SITE}/${l.id}</loc><changefreq>weekly</changefreq><priority>${l.id === 'python' ? '1.0' : '0.8'}</priority></url>`).join('');
+      const urls = LANGS.map((l) => `<url><loc>${SITE}/${l.id}</loc><lastmod>${LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>${l.id === 'python' ? '1.0' : '0.8'}</priority></url>`).join('');
       return send(res, 200, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`,
         { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=86400' });
     }
-    if (p === '/') { res.writeHead(302, { location: '/python' + url.search, 'cache-control': 'no-store' }); return res.end(); }
+    if (p === '/') { res.writeHead(301, { location: '/python' + url.search, 'cache-control': 'public, max-age=86400' }); return res.end(); }
     const aliases = { 'c++': 'cpp', js: 'javascript', py: 'python', sqlite: 'sql' };
     const id = p.slice(1).toLowerCase();
     if (aliases[id]) { res.writeHead(301, { location: '/' + aliases[id] + url.search }); return res.end(); }

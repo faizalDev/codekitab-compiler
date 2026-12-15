@@ -60,8 +60,11 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; flex: none; padding: 4px 6px; border-radius: 10px; }
-[data-theme]:not([data-theme="light"]) .brand, :root:not([data-theme]) .brand { background: #fff; }
-.brand img { height: 30px; width: auto; display: block; }
+/* Logo without a background box: light text on the dark theme, the original on light */
+.brand img { height: 32px; width: auto; display: block; }
+.brand .logo-light { display: none; }
+[data-theme="light"] .brand .logo-dark { display: none; }
+[data-theme="light"] .brand .logo-light { display: block; }
 .langs { display: none; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .langs a {
   text-decoration: none; padding: 6px 12px; border-radius: 999px; color: var(--muted);
@@ -222,7 +225,20 @@ textarea#stdin {
 .strip-head h2 { margin: 0; font-size: 19px; }
 .strip-head a { color: var(--indigo); font-weight: 700; font-size: 14px; text-decoration: none; white-space: nowrap; }
 [data-theme]:not([data-theme="light"]) .strip-head a, :root:not([data-theme]) .strip-head a { color: #a9a4ff; }
-.about h2 { font-size: 19px; margin: 0 0 8px; }
+.about h2 { font-size: 19px; margin: 26px 0 8px; }
+.about h2:first-child { margin-top: 0; }
+.steps { margin: 0 0 8px; padding-left: 22px; color: var(--muted); }
+.steps li { margin: 4px 0; }
+.examples { display: grid; gap: 12px; margin-bottom: 6px; }
+.ex { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+.ex-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.ex h3 { margin: 0; font-size: 15px; flex: 1; }
+.ex pre { margin: 0; padding: 12px 14px; overflow-x: auto; background: var(--editor-bg); font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; max-height: 320px; }
+.try { flex: none; border: 0; border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 13px; color: #fff; background: linear-gradient(135deg, var(--indigo), var(--violet)); }
+.others { display: flex; flex-wrap: wrap; gap: 8px; }
+.others a { text-decoration: none; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-weight: 600; font-size: 14px; }
+.others a:hover { border-color: var(--indigo); }
+@media (min-width: 900px) { .examples { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .about p { color: var(--muted); margin: 0 0 14px; max-width: 75ch; }
 .faq details { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); margin-bottom: 8px; }
 .faq summary { cursor: pointer; padding: 12px 14px; font-weight: 700; }
@@ -290,4 +306,7 @@ textarea#stdin {
   .rail .books { grid-template-columns: 1fr; }
   .rail .book { flex-direction: row; }
   .rail .book .cover { width: 72px; flex: none; aspect-ratio: auto; }
+  .rail .books { gap: 10px; }
+  .rail .book .info { padding: 8px 10px; }
+  .rail .book .buy { padding: 6px; }
 }

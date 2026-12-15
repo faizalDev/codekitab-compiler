@@ -10,7 +10,7 @@ RUN npm run build
 FROM node:20-alpine
 ENV NODE_ENV=production PORT=3000
 WORKDIR /app
-COPY server.js languages.js package.json ./
+COPY server.js languages.js content.js package.json ./
 COPY --from=build /app/public ./public
 USER node
 EXPOSE 3000

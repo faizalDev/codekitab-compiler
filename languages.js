@@ -129,7 +129,7 @@ console.log("Total:", "₹" + total);
     name: 'SQL',
     piston: { language: 'sqlite3', version: '3.36.0', file: 'main.sql' },
     label: 'SQL (SQLite 3.36)',
-    bookWords: ['sql', 'dbms', 'database', 'data science'],
+    bookWords: ['sql', 'dbms', 'database'],
     starter: `-- Online SQL compiler by CodeKitab (SQLite)
 CREATE TABLE students (id INTEGER, name TEXT, marks INTEGER);
 

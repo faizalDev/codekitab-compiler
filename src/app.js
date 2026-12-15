@@ -211,8 +211,8 @@ function bookCard(b) {
 }
 function renderBooks() {
   const rail = $('books-rail'); const strip = $('books-strip');
-  const matched = books.filter((b) => b.match);
-  (matched.length ? matched : books).slice(0, 3).forEach((b) => rail.append(bookCard(b)));
+  // Best matches first, then other books, so the column never looks empty
+  books.slice(0, 4).forEach((b) => rail.append(bookCard(b)));
   books.slice(0, 6).forEach((b) => strip.append(bookCard(b)));
   if (!books.length) document.querySelector('.books-strip').hidden = true;
 }
@@ -326,3 +326,14 @@ async function run() {
   }
 }
 btn.addEventListener('click', run);
+
+// ---------- "Try it" on the example programs below the editor ----------
+document.querySelectorAll('.try[data-ex]').forEach((b) => b.addEventListener('click', () => {
+  const ex = cfg.examples[+b.dataset.ex];
+  if (!ex) return;
+  setCode(ex.code);
+  stdin.value = ex.stdin || ''; store.set(stdinKey, stdin.value);
+  showTab('code');
+  document.querySelector('.titlebar').scrollIntoView({ behavior: 'smooth' });
+  toast('Example loaded. Press Run');
+}));
