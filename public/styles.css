@@ -176,6 +176,7 @@ textarea#stdin {
   font: 14px/1.55 ui-monospace, Menlo, Consolas, monospace;
 }
 .output .err { color: var(--red); }
+.output img.plot { display: block; max-width: 100%; height: auto; margin: 8px 0; border-radius: 8px; background: #fff; }
 .output .note { color: var(--amber); }
 .output .ok { color: var(--green); }
 .check[hidden] { display: none; }

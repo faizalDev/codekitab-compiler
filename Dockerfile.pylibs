@@ -1,0 +1,5 @@
+# One-time helper: installs data science libraries into Piston's Python runtime.
+FROM ghcr.io/engineer-man/piston:latest
+COPY piston/ /ck/
+ENTRYPOINT []
+CMD ["bash", "/ck/install-python-libs.sh"]

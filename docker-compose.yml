@@ -26,8 +26,8 @@ services:
     privileged: true # required by Piston's isolate sandbox
     # No ports: only the web service can reach it on the private network.
     cpus: 1.0
-    mem_limit: 1536m
-    memswap_limit: 1536m
+    mem_limit: 2048m
+    memswap_limit: 2048m
     pids_limit: 512
     tmpfs:
       - /tmp:exec
@@ -39,14 +39,28 @@ services:
       PISTON_MAX_PROCESS_COUNT: "64"
       PISTON_MAX_OPEN_FILES: "256"
       PISTON_MAX_FILE_SIZE: "10000000"
-      PISTON_OUTPUT_MAX_SIZE: "65536"
+      PISTON_OUTPUT_MAX_SIZE: "524288"
       PISTON_RUN_TIMEOUT: "3000"
       PISTON_RUN_CPU_TIME: "3000"
       PISTON_COMPILE_TIMEOUT: "10000"
       PISTON_COMPILE_CPU_TIME: "10000"
       PISTON_RUN_MEMORY_LIMIT: "268435456"
       PISTON_COMPILE_MEMORY_LIMIT: "536870912"
-      PISTON_LIMIT_OVERRIDES: '{"java":{"run_memory_limit":536870912}}'
+      # Python gets more time and memory for pandas / scikit-learn / matplotlib
+      PISTON_LIMIT_OVERRIDES: '{"java":{"run_memory_limit":536870912},"python":{"run_timeout":10000,"run_cpu_time":10000,"run_memory_limit":536870912}}'
+
+  python-libs:
+    # Installs scikit-learn, matplotlib and seaborn into Piston's Python once, then sleeps.
+    build:
+      context: .
+      dockerfile: Dockerfile.pylibs
+    restart: unless-stopped
+    depends_on:
+      - piston
+    volumes:
+      - piston-packages:/piston/packages
+    cpus: 0.5
+    mem_limit: 768m
 
 volumes:
   piston-packages:

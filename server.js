@@ -231,7 +231,7 @@ function renderPage(lang) {
   const desc = `Free online ${lang.name} compiler (${lang.label}). Write, compile and run ${lang.name} code in your browser or phone, with input support and example programs. No sign-up.`;
   const config = {
     lang: lang.id,
-    langs: LANGS.map((l) => ({ id: l.id, name: l.name, label: l.label, starter: l.starter, stdin: l.defaultStdin || '' })),
+    langs: LANGS.map((l) => ({ id: l.id, name: l.name, label: l.label, starter: l.starter, stdin: l.defaultStdin || '', seconds: l.seconds || 3 })),
     books: Object.fromEntries(LANGS.map((l) => [l.id, booksFor(l)])),
     examples: c.examples.map(([, code, stdin]) => ({ code, stdin })),
     store: STORE,

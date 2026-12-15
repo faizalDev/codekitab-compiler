@@ -4,8 +4,8 @@
 
 module.exports = {
   python: {
-    keywords: 'online python compiler, python online, run python code online, python ide online, python compiler for students',
-    intro: 'This free online Python compiler runs Python 3.12 on our servers, so it works the same on a cheap phone as on a laptop. Use it to practise your college lab programs, test a snippet from a tutorial, or check an answer before a placement test. Programs that use input() work too: type the values in the Input box before you press Run.',
+    keywords: 'online python compiler, python online, run python code online, python compiler with numpy pandas, online python compiler with matplotlib, machine learning python online',
+    intro: 'This free online Python compiler runs Python 3.12 on our servers, so it works the same on a cheap phone as on a laptop. Use it to practise your college lab programs, test a snippet from a tutorial, or check an answer before a placement test. Programs that use input() work too: type the values in the Input box before you press Run. numpy, pandas, scikit-learn, matplotlib and seaborn are installed, and charts appear right in the output, so you can practise data science and machine learning too.',
     examples: [
       ['Check whether a number is prime', `n = int(input())
 if n < 2:
@@ -31,6 +31,49 @@ if word == word[::-1]:
 else:
     print(word, "is not a palindrome")
 `, 'Madam'],
+      ['Analyse data with pandas', `import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["Aarav", "Diya", "Kabir", "Meera", "Rohan", "Sara"],
+    "branch": ["CSE", "CSE", "ECE", "ECE", "ME", "CSE"],
+    "marks": [88, 94, 71, 82, 65, 90],
+})
+
+print(df.describe())
+print()
+print(df.groupby("branch")["marks"].agg(["count", "mean", "max"]))
+print()
+print("Toppers:")
+print(df.sort_values("marks", ascending=False).head(3))
+`, ''],
+      ['Train a machine learning model (scikit-learn)', `from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score
+
+X, y = load_iris(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+model = DecisionTreeClassifier(max_depth=3, random_state=42)
+model.fit(X_train, y_train)
+
+pred = model.predict(X_test)
+print("Accuracy:", round(accuracy_score(y_test, pred) * 100, 1), "%")
+print("Prediction for [5.1, 3.5, 1.4, 0.2]:", load_iris().target_names[model.predict([[5.1, 3.5, 1.4, 0.2]])[0]])
+`, ''],
+      ['Draw a chart with matplotlib', `import matplotlib.pyplot as plt
+
+months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
+sales = [120, 150, 135, 180, 210, 260]
+
+plt.figure(figsize=(6, 3.5))
+plt.plot(months, sales, marker="o", color="#5B54F0", linewidth=2)
+plt.title("Monthly book sales")
+plt.xlabel("Month")
+plt.ylabel("Copies sold")
+plt.grid(alpha=0.3)
+plt.show()
+`, ''],
     ],
   },
   c: {

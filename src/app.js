@@ -262,11 +262,26 @@ function line(text, cls) {
   out.append(s);
 }
 function explain(run) {
-  if (run.status === 'TO') return 'Time limit reached (3 seconds). Check for an infinite loop.';
+  if (run.status === 'TO') return `Time limit reached (${lang.seconds || 3} seconds). Check for an infinite loop.`;
   if (run.status === 'OL' || run.status === 'EL') return 'Too much output. Print less and run again.';
-  if (run.signal === 'SIGKILL' || run.code === 137) return 'Stopped: it used too much memory (limit 256 MB) or time.';
+  if (run.signal === 'SIGKILL' || run.code === 137) return 'Stopped: it used too much memory or time.';
   if (run.status === 'XX' || run.status === 'SG') return run.message || `Stopped by ${run.signal || 'the system'}.`;
   return '';
+}
+// Charts: the Python sandbox prints each matplotlib figure as base64 PNG between \x1e markers.
+const IMG_RE = /\n?\x1eCKIMG:([A-Za-z0-9+/=]+)\x1e\n?/g;
+function printStdout(text) {
+  let last = 0;
+  for (const m of text.matchAll(IMG_RE)) {
+    if (m.index > last) line(text.slice(last, m.index));
+    const img = document.createElement('img');
+    img.className = 'plot';
+    img.alt = 'Chart from your program';
+    img.src = 'data:image/png;base64,' + m[1];
+    out.append(img);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) line(text.slice(last));
 }
 async function run() {
   if (running) return;
@@ -301,7 +316,7 @@ async function run() {
       return;
     }
     if (compile && compile.output) line(compile.output + '\n', 'note');
-    if (rr.stdout) line(rr.stdout);
+    if (rr.stdout) printStdout(rr.stdout);
     // Hide sandbox noise when a run is stopped for output, memory or time
     if (rr.stderr && (rr.status === 'OL' || rr.status === 'EL' || rr.code === 137)) {
       rr.stderr = rr.stderr.split('\n').filter((x) => !/Sandbox keeper|\/piston\/packages\/.*Killed/.test(x)).join('\n').trim();
@@ -309,7 +324,7 @@ async function run() {
     if (rr.stderr) { line((rr.stdout && !rr.stdout.endsWith('\n') ? '\n' : '') + rr.stderr, 'err'); }
     const why = explain(rr);
     if (why) line((out.textContent ? '\n\n' : '') + why, 'note');
-    if (!out.textContent) line('(no output)', 'muted');
+    if (!out.textContent && !out.querySelector('img')) line('(no output)', 'muted');
     const ok = rr.code === 0 && !why;
     if (!ok) kind = 'error';
     const secs = rr.wall ? (rr.wall / 1000).toFixed(2) + ' s' : (j.ms / 1000).toFixed(2) + ' s';

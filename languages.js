@@ -8,6 +8,7 @@ const LANGS = [
     name: 'Python',
     piston: { language: 'python', version: '3.12.0', file: 'main.py' },
     label: 'Python 3.12',
+    seconds: 10,
     bookWords: ['python', 'software testing'],
     starter: `# Online Python compiler by CodeKitab
 # Type your input in the Input box before you press Run.
@@ -22,7 +23,8 @@ print("Average marks:", sum(marks) / len(marks))
     faq: [
       ['How do I use input() here?', 'Type every value your program asks for in the Input box, one per line, before you press Run.'],
       ['Which Python version is this?', 'Python 3.12, the same version used in most colleges and placement tests today.'],
-      ['Can I use numpy or pandas?', 'Not yet. This compiler runs the standard library, which covers everything in a Python course.'],
+      ['Can I use numpy, pandas or scikit-learn?', 'Yes. numpy, pandas, scipy, scikit-learn, matplotlib and seaborn are installed. Charts from plt.show() appear right in the output.'],
+      ['How long can my program run?', 'Up to 10 seconds and 512 MB of memory per run, which is enough for practice datasets and small machine learning models.'],
     ],
   },
   {
