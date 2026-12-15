@@ -31,7 +31,8 @@ const PACKAGES = [['python', '3.12.0'], ['gcc', '10.2.0'], ['java', '15.0.2'], [
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
 // ---------- Piston ----------
-let ready = false;
+let ready = false; // at least one runtime is usable
+const installed = new Set(); // Piston package names that are installed
 async function pistonJson(p, opts = {}) {
   const r = await fetch(PISTON + p, {
     method: opts.method || 'GET',
@@ -44,28 +45,30 @@ async function pistonJson(p, opts = {}) {
   try { body = JSON.parse(text); } catch { body = { message: text }; }
   return { ok: r.ok, status: r.status, body };
 }
+// Install missing runtimes, retrying any that fail (GitHub downloads can time out).
 async function ensurePackages() {
   for (;;) {
     try {
       const { ok, body } = await pistonJson('/api/v2/packages');
       if (!ok) throw new Error('packages list failed');
-      for (const [language, version] of PACKAGES) {
-        const pkg = body.find((p) => p.language === language && p.language_version === version);
-        if (pkg && pkg.installed) continue;
-        if (!INSTALL_RUNTIMES) continue;
+      for (const p of body) if (p.installed) installed.add(p.language);
+      const missing = PACKAGES.filter(([language, version]) =>
+        !body.some((p) => p.language === language && p.language_version === version && p.installed));
+      ready = installed.size > 0;
+      if (!missing.length) { log('all runtimes ready'); return; }
+      if (!INSTALL_RUNTIMES) return;
+      for (const [language, version] of missing) {
         log(`installing ${language} ${version} ...`);
         const res = await pistonJson('/api/v2/packages', {
           method: 'POST', body: JSON.stringify({ language, version }), timeout: 20 * 60 * 1000,
         });
-        log(`install ${language} ${version}:`, res.status, JSON.stringify(res.body).slice(0, 200));
+        log(`install ${language} ${version}:`, res.status, JSON.stringify(res.body).slice(0, 160));
+        if (res.ok) { installed.add(language); ready = true; }
       }
-      ready = true;
-      log('runtimes ready');
-      return;
     } catch (e) {
       log('waiting for piston:', e.message);
-      await new Promise((r) => setTimeout(r, 5000));
     }
+    await new Promise((r) => setTimeout(r, 15000));
   }
 }
 
@@ -301,6 +304,7 @@ async function handleRun(req, res) {
   const limited = rateLimited(ip);
   if (limited) return send(res, 429, { error: limited }, headers);
   if (!ready) return send(res, 503, { error: 'The compiler is starting up. Try again in a minute.' }, headers);
+  if (!installed.has(lang.pkg)) return send(res, 503, { error: `${lang.name} is still being set up. Try again in a few minutes.` }, headers);
 
   const slot = acquire();
   if (!slot) return send(res, 503, { error: 'The compiler is busy right now. Try again in a few seconds.' }, headers);
@@ -342,7 +346,7 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST' && p === '/api/run') return await handleRun(req, res);
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
 
-    if (p === '/healthz') return send(res, 200, { ok: true, ready, active, waiting: waiting.length, books: books.length });
+    if (p === '/healthz') return send(res, 200, { ok: true, ready, runtimes: [...installed], active, waiting: waiting.length, books: books.length });
     if (serveStatic(req, res, p, url.searchParams.has('v'))) return;
     if (p === '/robots.txt') return send(res, 200, `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${SITE}/sitemap.xml\n`, { 'cache-control': 'public, max-age=86400' });
     if (p === '/sitemap.xml') {

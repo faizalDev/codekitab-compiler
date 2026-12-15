@@ -4,6 +4,7 @@
 const LANGS = [
   {
     id: 'python',
+    pkg: 'python',
     name: 'Python',
     piston: { language: 'python', version: '3.12.0', file: 'main.py' },
     label: 'Python 3.12',
@@ -26,6 +27,7 @@ print("Average marks:", sum(marks) / len(marks))
   },
   {
     id: 'c',
+    pkg: 'gcc',
     name: 'C',
     piston: { language: 'c', version: '10.2.0', file: 'main' },
     label: 'C (GCC 10.2)',
@@ -50,6 +52,7 @@ int main() {
   },
   {
     id: 'cpp',
+    pkg: 'gcc',
     name: 'C++',
     piston: { language: 'c++', version: '10.2.0', file: 'main' },
     label: 'C++ (GCC 10.2)',
@@ -75,6 +78,7 @@ int main() {
   },
   {
     id: 'java',
+    pkg: 'java',
     name: 'Java',
     piston: { language: 'java', version: '15.0.2', file: 'Main.java' },
     label: 'Java 15',
@@ -100,6 +104,7 @@ public class Main {
   },
   {
     id: 'javascript',
+    pkg: 'node',
     name: 'JavaScript',
     piston: { language: 'javascript', version: '20.11.1', file: 'main.js' },
     label: 'JavaScript (Node 20)',
@@ -120,6 +125,7 @@ console.log("Total:", "₹" + total);
   },
   {
     id: 'sql',
+    pkg: 'sqlite3',
     name: 'SQL',
     piston: { language: 'sqlite3', version: '3.36.0', file: 'main.sql' },
     label: 'SQL (SQLite 3.36)',
